@@ -1,0 +1,43 @@
+task: ci_rescue
+version: 1
+description: Repair a PR whose CI is red because of a code regression.
+
+allowed_inputs:
+  - failed_ci_run
+
+allowed_changes:
+  - "src/**/*.ts"
+
+forbidden_changes:
+  - "tests/**"
+  - ".github/**"
+  - "**/*.env*"
+  - "tsconfig.json"
+  - "package.json"
+  - "pnpm-lock.yaml"
+
+target_checks:
+  - build-and-test
+
+failure_context:
+  provider: github_actions
+  workflow: ci
+
+commands:
+  setup:
+    - argv: ["pnpm", "install"]
+  validate:
+    - argv: ["pnpm", "lint"]
+    - argv: ["pnpm", "typecheck"]
+    - argv: ["pnpm", "test"]
+
+acceptance:
+  - "target checks pass"
+  - "tests and CI config are unchanged"
+  - "no dependency or lockfile changes"
+
+budget:
+  max_tokens: 400000
+  max_wall_clock_minutes: 20
+  max_tool_calls: 60
+  max_usd: 10

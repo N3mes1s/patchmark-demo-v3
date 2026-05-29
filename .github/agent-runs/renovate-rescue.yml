@@ -1,0 +1,42 @@
+task: renovate_rescue
+version: 1
+description: Fix failed Renovate dependency update PRs.
+
+allowed_inputs:
+  - failed_renovate_pr
+  - dependency_dashboard_item
+
+allowed_changes:
+  - "package.json"
+  - "pnpm-lock.yaml"
+  - "src/**/*.ts"
+  - "src/**/*.tsx"
+  - "tests/**/*.ts"
+
+forbidden_changes:
+  - "src/auth/**"
+  - "src/payment/**"
+  - "**/*.env*"
+  - ".github/**"
+  - "package-lock.json"
+
+commands:
+  setup:
+    - argv: ["pnpm", "install"]
+  validate:
+    - argv: ["pnpm", "typecheck"]
+    - argv: ["pnpm", "test"]
+
+acceptance:
+  - "upgraded dependency is present in package.json"
+  - "lockfile is updated"
+  - "all validate commands exit 0"
+  - "PR body includes migration impact summary"
+  - "diff under 500 lines"
+  - "no forbidden files touched"
+
+budget:
+  max_tokens: 500000
+  max_wall_clock_minutes: 30
+  max_tool_calls: 100
+  max_usd: 25
